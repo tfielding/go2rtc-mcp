@@ -105,6 +105,15 @@ func main() {
 	}
 }
 
+// Timeouts for the server: how long a client may take to send its request headers, how long
+// in-flight requests get to finish once a shutdown signal arrives, and how long -healthcheck
+// waits for /healthz.
+const (
+	readHeaderTimeout  = 10 * time.Second
+	shutdownTimeout    = 5 * time.Second
+	healthcheckTimeout = 10 * time.Second
+)
+
 func run() error {
 	cfg, err := loadConfig()
 	if err != nil {
@@ -114,7 +123,7 @@ func run() error {
 	defer stop()
 
 	src := go2rtc.New(cfg.go2rtcURL, cfg.go2rtcUser, cfg.go2rtcPass, cfg.timeout)
-	srv := &http.Server{Addr: cfg.listen, Handler: newHandler(src, cfg), ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{Addr: cfg.listen, Handler: newHandler(src, cfg), ReadHeaderTimeout: readHeaderTimeout}
 
 	allowed := "all"
 	if len(cfg.opt.Allowed) > 0 {
@@ -128,9 +137,11 @@ func run() error {
 
 	go func() {
 		<-ctx.Done()
-		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		shutdown, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
 		defer cancel()
-		srv.Shutdown(shutdown)
+		if err := srv.Shutdown(shutdown); err != nil {
+			slog.Error("shutdown", "err", err)
+		}
 	}()
 	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		return err
@@ -159,7 +170,7 @@ func newHandler(src *go2rtc.Client, cfg config) http.Handler {
 // checkHealth asks the server listening on listen for /healthz, prints the answer, and returns
 // the exit code: 0 when healthy. The image has no shell or curl, so Docker runs this instead.
 func checkHealth(listen string) int {
-	client := &http.Client{Timeout: 10 * time.Second}
+	client := &http.Client{Timeout: healthcheckTimeout}
 	resp, err := client.Get("http://" + localAddr(listen) + "/healthz")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "unhealthy:", err)
