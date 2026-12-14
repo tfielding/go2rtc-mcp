@@ -108,6 +108,11 @@ Locally:
 GO2RTC_URL=http://<go2rtc-host>:1984 go run .
 ```
 
+Check before restarting: `go2rtc-mcp -check` (with Docker: `docker compose run --rm go2rtc-mcp
+-check`) loads the config the same way, then tries go2rtc without starting the server: whether it
+answers and which cameras it has, and any `CAMERAS` or `EXCLUDE_CAMERAS` entries that match no
+camera. It exits 1 only when the config is invalid; a go2rtc that doesn't answer is a warning.
+
 ## Install without Docker
 
 ```bash

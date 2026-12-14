@@ -84,8 +84,9 @@ func loadConfig() (config, error) {
 func main() {
 	showVersion := flag.Bool("version", false, "print the version and exit")
 	healthcheck := flag.Bool("healthcheck", false, "check the running server's /healthz and exit 0 if healthy (for Docker's HEALTHCHECK)")
+	check := flag.Bool("check", false, "check the configuration and go2rtc, then exit (1 if the config is invalid)")
 	flag.Usage = func() {
-		fmt.Fprintf(flag.CommandLine.Output(), "Usage: %s [-version] [-healthcheck]\n\nConfigured with environment variables; see the README.\n", app.Name)
+		fmt.Fprintf(flag.CommandLine.Output(), "Usage: %s [-version] [-healthcheck] [-check]\n\nConfigured with environment variables; see the README.\n", app.Name)
 	}
 	flag.Parse()
 	if *showVersion {
@@ -94,6 +95,9 @@ func main() {
 	}
 	if *healthcheck {
 		os.Exit(checkHealth(env("LISTEN_ADDR", ":8090")))
+	}
+	if *check {
+		os.Exit(runCheck(os.Stdout))
 	}
 	if err := run(); err != nil {
 		slog.Error("fatal", "err", err)

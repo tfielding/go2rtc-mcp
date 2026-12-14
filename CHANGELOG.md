@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `-check` flag: load the config and try go2rtc without starting the server, so a mistake shows up
+  before a restart: whether go2rtc answers and which cameras it has, and any `CAMERAS` or
+  `EXCLUDE_CAMERAS` entries that match no camera. It exits 1 only when the config is invalid;
+  a go2rtc that doesn't answer is a warning.
 - `-healthcheck` flag for Docker's `healthcheck:`: checks the running server's `/healthz` from inside the
   container (the image has no shell or curl) and exits 0 when healthy. Lets other services use
   `depends_on` with `condition: service_healthy`.
