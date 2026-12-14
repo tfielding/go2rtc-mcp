@@ -133,6 +133,7 @@ func (c *Client) Ping(ctx context.Context) error {
 }
 
 func (c *Client) get(ctx context.Context, path string, limit int64) ([]byte, string, error) {
+	endpoint := strings.SplitN(path, "?", 2)[0] // errors name the endpoint, never the query
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base+path, nil)
 	if err != nil {
 		return nil, "", err
@@ -154,10 +155,10 @@ func (c *Client) get(ctx context.Context, path string, limit int64) ([]byte, str
 		if len(msg) > 200 {
 			msg = msg[:200]
 		}
-		return nil, "", fmt.Errorf("go2rtc %s: %s: %s", strings.SplitN(path, "?", 2)[0], resp.Status, msg)
+		return nil, "", fmt.Errorf("go2rtc %s: %s: %s", endpoint, resp.Status, msg)
 	}
 	if int64(len(body)) > limit {
-		return nil, "", fmt.Errorf("go2rtc %s: response larger than %d bytes", strings.SplitN(path, "?", 2)[0], limit)
+		return nil, "", fmt.Errorf("go2rtc %s: response larger than %d bytes", endpoint, limit)
 	}
 	return body, resp.Header.Get("Content-Type"), nil
 }
