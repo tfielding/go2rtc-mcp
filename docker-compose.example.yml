@@ -15,7 +15,7 @@ services:
       # - CAMERAS=driveway,front_door  # limit which cameras are exposed (default: all)
       # - SNAPSHOT_WIDTH=1280          # default snapshot width; 0 = native
       # - AUTH_TOKEN=...               # require "Authorization: Bearer <token>" from MCP clients
-    # No ports needed if MCP clients (e.g. signal-ollama) are on the same Docker network:
+    # No ports needed if MCP clients (e.g. Llamero) are on the same Docker network:
     # they connect to http://go2rtc-mcp:8090/mcp
     # ports:
     #   - "127.0.0.1:8090:8090"

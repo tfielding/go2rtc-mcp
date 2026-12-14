@@ -7,7 +7,7 @@ A small, read-only [MCP](https://modelcontextprotocol.io) server that lets an AI
 live snapshots from cameras managed by [go2rtc](https://github.com/AlexxIT/go2rtc).
 
 ```
-MCP client (e.g. signal-ollama) ⇄ go2rtc-mcp ⇄ go2rtc
+MCP client (e.g. Llamero) ⇄ go2rtc-mcp ⇄ go2rtc
         POST /mcp (Streamable HTTP)      /api/streams, /api/frame.jpeg
 ```
 
