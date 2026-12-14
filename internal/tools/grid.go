@@ -146,6 +146,11 @@ func drawLabel(dst *image.RGBA, cell image.Rectangle, s string, where Corner) {
 	case center:
 		pos = image.Pt(max(left, cell.Min.X+(cell.Dx()-w)/2), cell.Min.Y+(cell.Dy()-h)/2)
 	}
-	clip := dst.SubImage(cell).(*image.RGBA)
+	// SubImage keeps the label inside its cell even if the rect grew past it; the assertion
+	// can only fail if the canvas stops being an *image.RGBA, so skip rather than panic.
+	clip, ok := dst.SubImage(cell).(*image.RGBA)
+	if !ok {
+		return
+	}
 	draw.NearestNeighbor.Scale(clip, image.Rect(pos.X, pos.Y, pos.X+w, pos.Y+h), small, small.Bounds(), draw.Over, nil)
 }
