@@ -17,6 +17,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/tfielding/go2rtc-mcp/internal/app"
 	"github.com/tfielding/go2rtc-mcp/internal/go2rtc"
 )
 
@@ -258,7 +259,7 @@ func (t *toolset) grid(ctx context.Context, names []string, width int) (*mcp.Cal
 	jpg, err := l.render(pics, labels, "offline")
 	if err != nil {
 		slog.Error("get_snapshots: encode", "err", err)
-		return nil, nil, errors.New("couldn't build the picture grid (details in the go2rtc-mcp log)")
+		return nil, nil, fmt.Errorf("couldn't build the picture grid (details in the %s log)", app.Name)
 	}
 	slog.Info("get_snapshots", "cameras", len(names), "failed", failed, "bytes", len(jpg))
 	return &mcp.CallToolResult{Content: []mcp.Content{
@@ -403,9 +404,9 @@ func (t *toolset) frame(ctx context.Context, name string, width int) (cached, er
 			// go2rtc's error text can contain camera addresses or source URLs, so it stays in the log.
 			slog.Error("snapshot", "camera", name, "err", err)
 			if isTimeout(err) {
-				return nil, fmt.Errorf("camera %s timed out; it may be offline or slow to connect (details in the go2rtc-mcp log)", name)
+				return nil, fmt.Errorf("camera %s timed out; it may be offline or slow to connect (details in the %s log)", name, app.Name)
 			}
-			return nil, fmt.Errorf("camera %s is offline or unreachable (details in the go2rtc-mcp log)", name)
+			return nil, fmt.Errorf("camera %s is offline or unreachable (details in the %s log)", name, app.Name)
 		}
 		slog.Info("snapshot", "camera", name, "width", width, "bytes", len(jpeg), "took", time.Since(start).Round(time.Millisecond))
 		return jpeg, nil

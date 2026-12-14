@@ -21,6 +21,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/tfielding/go2rtc-mcp/internal/app"
 	"github.com/tfielding/go2rtc-mcp/internal/go2rtc"
 	"github.com/tfielding/go2rtc-mcp/internal/tools"
 )
@@ -84,11 +85,11 @@ func main() {
 	showVersion := flag.Bool("version", false, "print the version and exit")
 	healthcheck := flag.Bool("healthcheck", false, "check the running server's /healthz and exit 0 if healthy (for Docker's HEALTHCHECK)")
 	flag.Usage = func() {
-		fmt.Fprintf(flag.CommandLine.Output(), "Usage: go2rtc-mcp [-version] [-healthcheck]\n\nConfigured with environment variables; see the README.\n")
+		fmt.Fprintf(flag.CommandLine.Output(), "Usage: %s [-version] [-healthcheck]\n\nConfigured with environment variables; see the README.\n", app.Name)
 	}
 	flag.Parse()
 	if *showVersion {
-		fmt.Println("go2rtc-mcp", version)
+		fmt.Println(app.Name, version)
 		return
 	}
 	if *healthcheck {
@@ -135,7 +136,7 @@ func run() error {
 }
 
 func newHandler(src *go2rtc.Client, cfg config) http.Handler {
-	server := mcp.NewServer(&mcp.Implementation{Name: "go2rtc-mcp", Version: version}, nil)
+	server := mcp.NewServer(&mcp.Implementation{Name: app.Name, Version: version}, nil)
 	tools.Register(server, src, cfg.opt)
 	mcpHandler := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return server }, nil)
 
